@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudTrap: Real-Time Honeypot-Based Ransomware Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        h1, h2, h3, h4, h5, .font-serif-custom {
+            font-family: 'Merriweather', serif;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+
+        .interactive-node {
+            transition: all 0.3s ease;
+        }
+        
+        .interactive-node:hover, .interactive-node.active {
+            transform: translateX(10px);
+            background-color: #e0e7ff;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800 selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- Chosen Palette: Minimalist Academic (Slate background, crisp white panels, Deep Indigo primary, Emerald/Rose semantic accents) -->
+    <!-- Application Structure Plan: The SPA is structured as a continuous scrolling interactive dossier. It begins with a high-impact abstract and core metrics (Hero) to immediately convey value. It then transitions into the Problem Context (The Threat Landscape) using charts to establish the need. The core of the application is the Interactive System Architecture, allowing users to explore the methodology (CloudTrap's 5 modules) non-linearly. Finally, a comparative Analysis section benchmarks CloudTrap against baselines, proving its efficacy, followed by Implementation and Future Work. This layout mimics a natural academic reading flow but enhances it with exploratory, task-oriented interactions. -->
+    <!-- Visualization & Content Choices: 1. Threat Landscape -> Goal: Contextualize the problem -> Viz: Doughnut and Bar charts -> Interaction: Tooltips -> Justification: Clearly shows scale of ransomware. 2. System Architecture -> Goal: Explain mechanism -> Viz: Interactive list mapped to a dynamic detail panel -> Interaction: Clickable nodes updating context -> Justification: Replaces complex static diagrams with digestible, focused technical learning. 3. Benchmarking -> Goal: Prove superiority -> Viz: Grouped Bar charts comparing CloudTrap to RWGuard/ShieldFS -> Interaction: Hover tooltips -> Justification: Best for direct metric comparison across multiple systems. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav class="fixed w-full z-50 glass-card top-0 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded bg-indigo-600 text-white flex items-center justify-center font-bold text-xl">&#9919;</div>
+                    <span class="font-serif-custom font-bold text-xl text-indigo-900 tracking-tight">CloudTrap</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#abstract" class="text-slate-600 hover:text-indigo-600 text-sm font-medium transition-colors">Abstract</a>
+                    <a href="#landscape" class="text-slate-600 hover:text-indigo-600 text-sm font-medium transition-colors">Threat Landscape</a>
+                    <a href="#architecture" class="text-slate-600 hover:text-indigo-600 text-sm font-medium transition-colors">Architecture</a>
+                    <a href="#results" class="text-slate-600 hover:text-indigo-600 text-sm font-medium transition-colors">Benchmarking</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-16">
+        <section id="abstract" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="text-center max-w-4xl mx-auto mb-16">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold tracking-wide uppercase mb-6 border border-indigo-100">
+                    <span>&#128196;</span> Interactive Research Paper
+                </div>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 leading-tight">
+                    A Real-Time Honeypot-Based Ransomware Detection & Containment System
+                </h1>
+                <p class="text-lg text-slate-600 mb-8 font-light">
+                    Addressing the failures of traditional signature-based defenses against polymorphic variants through file-system event monitoring and automated response paradigms.
+                </p>
+                <div class="flex justify-center gap-4 text-sm font-medium text-slate-500">
+                    <span>Authors: Sasidaran KB, Sathyamoorthy, Jaidev</span>
+                    <span>&bull;</span>
+                    <span>BCA - Cloud Technology & Information Security</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <div class="glass-card p-6 rounded-2xl text-center border-t-4 border-indigo-500">
+                    <div class="text-4xl mb-2">&#9889;</div>
+                    <div class="text-3xl font-bold text-slate-900 mb-1">&lt; 500ms</div>
+                    <div class="text-sm text-slate-500 font-medium uppercase tracking-wide">Detection Latency</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl text-center border-t-4 border-emerald-500">
+                    <div class="text-4xl mb-2">&#127919;</div>
+                    <div class="text-3xl font-bold text-slate-900 mb-1">98%</div>
+                    <div class="text-sm text-slate-500 font-medium uppercase tracking-wide">Detection Accuracy</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl text-center border-t-4 border-sky-500">
+                    <div class="text-4xl mb-2">&#9881;</div>
+                    <div class="text-3xl font-bold text-slate-900 mb-1">&lt; 2%</div>
+                    <div class="text-sm text-slate-500 font-medium uppercase tracking-wide">CPU Overhead</div>
+                </div>
+            </div>
+
+            <div class="mt-16 max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-serif-custom font-bold text-slate-900 mb-4">Executive Abstract</h2>
+                <p class="text-slate-700 leading-relaxed mb-4">
+                    Ransomware remains a pervasive threat, necessitating proactive, low-latency solutions as traditional defenses falter. This research introduces <strong>CloudTrap</strong>, a lightweight, real-time system leveraging honeypot techniques via strategically deployed decoy files (honeyfiles) and file-system event monitoring.
+                </p>
+                <p class="text-slate-700 leading-relaxed">
+                    Unauthorized interactions trigger immediate process identification, termination, logging, and alerting. Implemented in Python, it operates independently of signatures, demonstrating profound efficacy against simulated variants like Ryuk and WannaCry. CloudTrap advances honeypot paradigms by emphasizing automated containment.
+                </p>
+            </div>
+        </section>
+
+        <section id="landscape" class="bg-slate-900 text-white py-20 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mb-12">
+                    <h2 class="text-3xl font-serif-custom font-bold mb-4">The Escalating Threat Landscape</h2>
+                    <p class="text-slate-400 text-lg">
+                        This section visualizes the macroscopic problem CloudTrap addresses. The data highlights the exponential financial impact of ransomware and the primary demographics targeted by these polymorphic attacks, underscoring the critical need for systems that operate independently of outdated signature matching.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="glass-card !bg-slate-800 !border-slate-700 p-6 rounded-2xl">
+                        <h3 class="text-xl font-semibold mb-6 text-slate-100">Global Ransomware Losses (Millions USD)</h3>
+                        <div class="chart-container">
+                            <canvas id="lossesChart"></canvas>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Data sourced from FBI IC3 Reports (2024-2025)</p>
+                    </div>
+
+                    <div class="glass-card !bg-slate-800 !border-slate-700 p-6 rounded-2xl">
+                        <h3 class="text-xl font-semibold mb-6 text-slate-100">Primary Attack Targets (2025)</h3>
+                        <div class="chart-container">
+                            <canvas id="targetsChart"></canvas>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Small businesses & individuals comprise the vast majority.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="architecture" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl font-serif-custom font-bold text-slate-900 mb-4">System Architecture & Methodology</h2>
+                <p class="text-slate-600 text-lg">
+                    CloudTrap fundamentally shifts defense from reaction to proactive deception. Explore the five interconnected modules below. Click each phase in the pipeline to understand the technical implementation and logical flow from initial trap deployment to threat neutralization.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-4 flex flex-col gap-3" id="architecture-nav">
+                    <button data-node="deploy" class="interactive-node active text-left p-4 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">1</div>
+                        <div>
+                            <div class="font-bold text-slate-900">Honeyfile Deployment</div>
+                            <div class="text-xs text-slate-500">Decoy instantiation</div>
+                        </div>
+                    </button>
+                    <button data-node="monitor" class="interactive-node text-left p-4 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">2</div>
+                        <div>
+                            <div class="font-bold text-slate-900">Real-Time Monitoring</div>
+                            <div class="text-xs text-slate-500">Watchdog event handlers</div>
+                        </div>
+                    </button>
+                    <button data-node="identify" class="interactive-node text-left p-4 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">3</div>
+                        <div>
+                            <div class="font-bold text-slate-900">Process Identification</div>
+                            <div class="text-xs text-slate-500">Psutil forensics</div>
+                        </div>
+                    </button>
+                    <button data-node="contain" class="interactive-node text-left p-4 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">4</div>
+                        <div>
+                            <div class="font-bold text-slate-900">Automated Containment</div>
+                            <div class="text-xs text-slate-500">Process termination</div>
+                        </div>
+                    </button>
+                    <button data-node="alert" class="interactive-node text-left p-4 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">5</div>
+                        <div>
+                            <div class="font-bold text-slate-900">Logging & Alerting</div>
+                            <div class="text-xs text-slate-500">Telegram API integration</div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <div class="glass-card rounded-2xl p-8 h-full min-h-[400px] border-indigo-100 bg-white" id="architecture-content">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-indigo-50 text-indigo-600 text-3xl mb-6">
+                            &#128194;
+                        </div>
+                        <h3 class="text-2xl font-serif-custom font-bold text-slate-900 mb-4" id="arch-title">Honeyfile Deployment</h3>
+                        <p class="text-slate-600 leading-relaxed mb-6" id="arch-desc">
+                            Decoy files are created in monitored user directories, masquerading as highly sensitive assets (e.g., "passwords.txt", "finance_2025.pdf"). The content is static yet specifically designed to be enticing to algorithmic and human adversaries alike.
+                        </p>
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                            <h4 class="text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Technical Detail</h4>
+                            <p class="text-sm text-slate-600 font-mono" id="arch-tech">
+                                Module: honeyfile_creator.py<br>
+                                Action: mkdir, write content, apply hidden attributes (Windows OS).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="results" class="bg-slate-100 py-20 border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl font-serif-custom font-bold text-slate-900 mb-4">Benchmarking Superiority</h2>
+                    <p class="text-slate-600 text-lg">
+                        This section presents quantitative data validating CloudTrap's efficacy against leading baselines (RWGuard, ShieldFS). The charts below illustrate CloudTrap's dominance in rapid neutralization and minimal resource consumption, crucial factors for maintaining usability on personal devices and endpoints.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">Detection & False Positives</h3>
+                        <p class="text-sm text-slate-500 mb-6">Higher detection and lower false positives are optimal.</p>
+                        <div class="chart-container">
+                            <canvas id="accuracyChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">System Overhead & Latency</h3>
+                        <p class="text-sm text-slate-500 mb-6">Lower latency and minimal CPU usage are critical for real-time defense.</p>
+                        <div class="chart-container">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-900 rounded-2xl p-8 text-white shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-20 -top-20 w-64 h-64 bg-indigo-700 rounded-full opacity-50 blur-3xl"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-serif-custom font-bold mb-3">Experimental Setup Integrity</h3>
+                            <p class="text-indigo-200 leading-relaxed text-sm">
+                                Evaluations were conducted on a mid-range PC running Win11. Simulated ransomware included Ryuk, WannaCry, and custom Python encryptors. CloudTrap successfully intercepted 148 out of 150 attacks, proving robust against polymorphic encryption tactics. The 2% False Positive Rate was successfully mitigated via application whitelisting (e.g., vscode.exe).
+                            </p>
+                        </div>
+                        <div class="md:w-1/3 flex flex-col gap-4 w-full">
+                            <div class="bg-white/10 rounded-lg p-4 backdrop-blur-sm border border-white/20 flex justify-between items-center">
+                                <span class="text-indigo-200 text-sm">WannaCry Detection</span>
+                                <span class="font-bold text-xl text-emerald-400">50/50</span>
+                            </div>
+                            <div class="bg-white/10 rounded-lg p-4 backdrop-blur-sm border border-white/20 flex justify-between items-center">
+                                <span class="text-indigo-200 text-sm">Ryuk Detection</span>
+                                <span class="font-bold text-xl text-emerald-400">49/50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div>
+                    <h2 class="text-2xl font-serif-custom font-bold text-slate-900 mb-6 flex items-center gap-3">
+                        <span class="text-indigo-600">&#128736;</span> Implementation Details
+                    </h2>
+                    <p class="text-slate-600 mb-6">
+                        CloudTrap is engineered as a highly extensible Python3 application. It operates entirely in user-space without requiring root privileges, utilizing a configuration-driven architecture.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                            <div class="text-emerald-500 mt-1">&#10003;</div>
+                            <div>
+                                <strong class="text-slate-800 block text-sm">Core Libraries</strong>
+                                <span class="text-slate-600 text-sm">Watchdog (event monitoring), Psutil (process management), Requests (API integration).</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                            <div class="text-emerald-500 mt-1">&#10003;</div>
+                            <div>
+                                <strong class="text-slate-800 block text-sm">Resource Footprint</strong>
+                                <span class="text-slate-600 text-sm">&lt; 50MB RAM runtime. Idle overhead is ~0.5% CPU.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                            <div class="text-emerald-500 mt-1">&#10003;</div>
+                            <div>
+                                <strong class="text-slate-800 block text-sm">Cross-Platform</strong>
+                                <span class="text-slate-600 text-sm">Tested rigorously on Windows 11 and Ubuntu 22.04.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h2 class="text-2xl font-serif-custom font-bold text-slate-900 mb-6 flex items-center gap-3">
+                        <span class="text-indigo-600">&#128640;</span> Future Horizons
+                    </h2>
+                    <p class="text-slate-600 mb-6">
+                        While the current iteration excels in local endpoint defense, future developments aim to scale CloudTrap into an enterprise-grade, cloud-native framework.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">ML Integration</div>
+                            <div class="text-indigo-700 text-xs">Lightweight anomaly detection (Isolation Forests) on complex I/O patterns.</div>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">Cloud Extension</div>
+                            <div class="text-indigo-700 text-xs">Dockerization for AWS/GCP deployments and fleet management.</div>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">Network Honeypots</div>
+                            <div class="text-indigo-700 text-xs">Fusing packet sniffers to detect lateral movement.</div>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl">
+                            <div class="font-bold text-indigo-900 text-sm mb-1">Web UI</div>
+                            <div class="text-indigo-700 text-xs">Flask-based centralized management dashboard for SOC analysts.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-center text-sm">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>&copy; 2026 CloudTrap Research. Interactive Presentation based on academic literature.</p>
+            <p class="mt-2 text-slate-500">Designed for Scopus-level journal publication conceptualization.</p>
+        </div>
+    </footer>
+
+    <script>
+        const chartColors = {
+            indigo: 'rgba(79, 70, 229, 0.8)',
+            indigoBorder: 'rgba(79, 70, 229, 1)',
+            rose: 'rgba(225, 29, 72, 0.8)',
+            roseBorder: 'rgba(225, 29, 72, 1)',
+            emerald: 'rgba(16, 185, 129, 0.8)',
+            emeraldBorder: 'rgba(16, 185, 129, 1)',
+            slate: 'rgba(100, 116, 139, 0.8)',
+            slateBorder: 'rgba(100, 116, 139, 1)'
+        };
+
+        const ctxLosses = document.getElementById('lossesChart').getContext('2d');
+        new Chart(ctxLosses, {
+            type: 'bar',
+            data: {
+                labels: ['2023', '2024', '2025'],
+                datasets: [{
+                    label: 'Financial Losses (Millions USD)',
+                    data: [500, 800, 1100],
+                    backgroundColor: chartColors.rose,
+                    borderColor: chartColors.roseBorder,
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#cbd5e1' } },
+                    x: { grid: { display: false }, ticks: { color: '#cbd5e1' } }
+                },
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1' } }
+                }
+            }
+        });
+
+        const ctxTargets = document.getElementById('targetsChart').getContext('2d');
+        new Chart(ctxTargets, {
+            type: 'doughnut',
+            data: {
+                labels: ['Small Businesses & Individuals', 'Enterprise', 'Government', 'Healthcare'],
+                datasets: [{
+                    data: [60, 20, 10, 10],
+                    backgroundColor: [chartColors.rose, chartColors.indigo, chartColors.slate, chartColors.emerald],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { color: '#cbd5e1' } }
+                },
+                cutout: '70%'
+            }
+        });
+
+        const archData = {
+            deploy: {
+                icon: '&#128194;',
+                title: 'Honeyfile Deployment',
+                desc: 'Decoy files are created in monitored user directories, masquerading as highly sensitive assets (e.g., "passwords.txt", "finance_2025.pdf"). The content is static yet specifically designed to be enticing to algorithmic and human adversaries alike.',
+                tech: 'Module: honeyfile_creator.py<br>Action: mkdir, write content, apply hidden attributes.'
+            },
+            monitor: {
+                icon: '&#128065;',
+                title: 'Real-Time Monitoring',
+                desc: 'Utilizing OS-level event listeners, specific directories are placed under strict surveillance. Any file modification, deletion, or renaming event triggers an immediate alert flag to the core engine, occurring before mass encryption can commence.',
+                tech: 'Library: Watchdog<br>Action: Observer.schedule(), triggers on_event() callback on I/O.'
+            },
+            identify: {
+                icon: '&#128269;',
+                title: 'Process Identification',
+                desc: 'Upon event trigger, the system queries the active process tree to correlate the file path with the offending process. A fallback mechanism scans for sudden I/O spikes (>10MB writes) to catch indirect manipulation tactics.',
+                tech: 'Library: Psutil<br>Action: Iterates active processes querying open_files().'
+            },
+            contain: {
+                icon: '&#9888;',
+                title: 'Automated Containment',
+                desc: 'Once identified, the malicious process is immediately neutralized. The system prioritizes graceful exit via SIGTERM but enforces aggressive termination if necessary. Whitelisting prevents false positives for legitimate background tasks.',
+                tech: 'Library: Psutil<br>Action: psutil.Process().terminate(), applies whitelist checks.'
+            },
+            alert: {
+                icon: '&#128227;',
+                title: 'Logging & Alerting',
+                desc: 'Post-containment, the event is securely logged locally with forensic timestamps. Concurrently, an HTTP payload is dispatched to a pre-configured Telegram bot, providing administrators with real-time incident triage data.',
+                tech: 'Libraries: Logging, Requests<br>Action: Write to log file, POST JSON to Telegram API.'
+            }
+        };
+
+        const navButtons = document.querySelectorAll('#architecture-nav button');
+        const archContent = document.getElementById('architecture-content');
+        const archTitle = document.getElementById('arch-title');
+        const archDesc = document.getElementById('arch-desc');
+        const archTech = document.getElementById('arch-tech');
+        const archIcon = archContent.querySelector('.text-3xl');
+
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navButtons.forEach(b => {
+                    b.classList.remove('active');
+                    b.querySelector('.w-10').classList.replace('bg-indigo-100', 'bg-slate-100');
+                    b.querySelector('.w-10').classList.replace('text-indigo-600', 'text-slate-600');
+                });
+                
+                btn.classList.add('active');
+                btn.querySelector('.w-10').classList.replace('bg-slate-100', 'bg-indigo-100');
+                btn.querySelector('.w-10').classList.replace('text-slate-600', 'text-indigo-600');
+
+                const key = btn.getAttribute('data-node');
+                const data = archData[key];
+
+                archContent.classList.remove('fade-in');
+                void archContent.offsetWidth; 
+                archContent.classList.add('fade-in');
+
+                archIcon.innerHTML = data.icon;
+                archTitle.innerText = data.title;
+                archDesc.innerText = data.desc;
+                archTech.innerHTML = data.tech;
+            });
+        });
+
+        const ctxAcc = document.getElementById('accuracyChart').getContext('2d');
+        new Chart(ctxAcc, {
+            type: 'bar',
+            data: {
+                labels: ['CloudTrap', 'RWGuard', 'ShieldFS'],
+                datasets: [
+                    {
+                        label: 'Detection Rate (%)',
+                        data: [98, 85, 92],
+                        backgroundColor: chartColors.emerald,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'False Positive Rate (%)',
+                        data: [2, 5, 4],
+                        backgroundColor: chartColors.rose,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                }
+            }
+        });
+
+        const ctxPerf = document.getElementById('performanceChart').getContext('2d');
+        new Chart(ctxPerf, {
+            type: 'bar',
+            data: {
+                labels: ['CloudTrap', 'RWGuard', 'ShieldFS'],
+                datasets: [
+                    {
+                        label: 'Latency (ms)',
+                        data: [420, 2300, 1100],
+                        backgroundColor: chartColors.indigo,
+                        yAxisID: 'y',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'CPU Overhead (%)',
+                        data: [1.8, 8, 15],
+                        backgroundColor: chartColors.slate,
+                        yAxisID: 'y1',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: { display: true, text: 'Latency (ms)' }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: { display: true, text: 'CPU (%)' },
+                        grid: { drawOnChartArea: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
